@@ -19,23 +19,32 @@ addTodoBtn.addEventListener("click", () => {
 			completed: false, // если галочка задтверждения
 			createdAt: getDateRepresentation(new Date()), // дата создания 
 		};
-
 		todoList.push(newTodo);
 		addTodoInput.value = "";
+
 		saveTodoIntoLocalStorage(todoList);
 		renderTodo(); 
+	};
+});
+
+addTodoInput.addEventListener("input", () => {
+	if (searchTodoInput.value.trim()) {
+		searchTodoInput.value = "";
+		renderTodo();
 	};
 });
 
 searchTodoInput.addEventListener("input", (e) => {
 	const searchValue = e.target.value.trim();
 
-	filteredTodoList = todoList.filter((t) => {
-		return t.text.includes(searchValue);
-	});
-
-	renderTodo();
+	filterAndRenderFilterTodo(searchValue);
 });
+
+const filterAndRenderFilterTodo = (searchValue) => {
+	filteredTodoList = todoList.filter((t) => t.text.includes(searchValue));
+
+	renderFilterTodo();
+};
 
 const creatTodoLayout = (todo) => {
 	const todoElem = document.importNode(todoTemplate.content, true);
@@ -57,32 +66,58 @@ const creatTodoLayout = (todo) => {
 			if (t.id === todo.id) {
 				t.completed = e.target.checked;
 			};
-
 			return t;
 		});
 
 		saveTodoIntoLocalStorage(todoList);
-		renderTodo(todo);
+
+		if (searchTodoInput.value.trim()) {
+			filterAndRenderFilterTodo(searchTodoInput.value.trim());
+		} else {
+			renderTodo();
+		};
 	});
 
 	removeTodoBtn.addEventListener("click", () => {
-		todoList = todoList.filter((t) => t.id !== todo.id);
+		todoList = todoList.filter((t) => {
+			if (t.id !== todo.id) {
+				return t;
+			};
+		});
 		saveTodoIntoLocalStorage(todoList);
-		renderTodo();
-	});
 
+		if (searchTodoInput.value.trim()) {
+			filterAndRenderFilterTodo(searchTodoInput.value.trim());
+		} else {
+			renderTodo();
+		};
+	});
 	return todoElem;
 };
-
 
 const renderTodo = () => {
 	todoContainer.innerHTML = "";
 	
 	if (todoList.length === 0) {
 		todoContainer.innerHTML = "<h3>No todo..</h3>";
+		return;
 	}
 
 	todoList.forEach((todo) => {
+		const todoElem = creatTodoLayout(todo);
+		todoContainer.append(todoElem);
+
+	});
+};
+
+const renderFilterTodo = () => {
+	todoContainer.innerHTML = "";
+	
+	if (filteredTodoList.length === 0) {
+		todoContainer.innerHTML = "<h3>No todo found..</h3>";
+	}
+
+	filteredTodoList.forEach((todo) => {
 		const todoElem = creatTodoLayout(todo);
 		todoContainer.append(todoElem);
 
