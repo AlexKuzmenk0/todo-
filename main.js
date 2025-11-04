@@ -78,20 +78,34 @@ const creatTodoLayout = (todo) => {
 		};
 	});
 
+	// removeTodoBtn.addEventListener("click", () => {
+	// 	todoList = todoList.filter((t) => {
+	// 		if (t.id !== todo.id) {
+	// 			return t;
+	// 		};
+	// 	});
+	// 	saveTodoIntoLocalStorage(todoList);
+
+	// 	if (searchTodoInput.value.trim()) {
+	// 		filterAndRenderFilterTodo(searchTodoInput.value.trim());
+	// 	} else {
+	// 		renderTodo();
+	// 	};
+	// });
 	removeTodoBtn.addEventListener("click", () => {
-		todoList = todoList.filter((t) => {
-			if (t.id !== todo.id) {
-				return t;
-			};
-		});
+	const todoElement = removeTodoBtn.closest('.todo');
+	todoElement.classList.add('removing');
+	todoElement.addEventListener('animationend', () => {
+		todoList = todoList.filter((t) => t.id !== todo.id);
 		saveTodoIntoLocalStorage(todoList);
 
 		if (searchTodoInput.value.trim()) {
 			filterAndRenderFilterTodo(searchTodoInput.value.trim());
 		} else {
 			renderTodo();
-		};
-	});
+		}
+	}, { once: true });
+});
 	return todoElem;
 };
 
